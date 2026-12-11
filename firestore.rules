@@ -1,0 +1,173 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'dkgolla1603@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Validation Blueprints (verbatim bounds & patterns synced with firebase-blueprint.json)
+    function isValidOrderStatus(status) {
+      return status is string && status in ['new', 'in_review', 'printing', 'ready', 'completed'];
+    }
+
+    function isTerminalOrderStatus(status) {
+      return status == 'completed';
+    }
+
+    function isValidPrintOrder(data) {
+      return data.keys().hasAll([
+          'reference',
+          'name',
+          'phone',
+          'serviceName',
+          'quantity',
+          'notes',
+          'status',
+          'ownerUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'reference',
+          'name',
+          'phone',
+          'serviceName',
+          'quantity',
+          'notes',
+          'status',
+          'ownerUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.reference is string &&
+        data.reference.size() >= 12 &&
+        data.reference.size() <= 16 &&
+        data.reference.matches('^SK-2004-[0-9]{4}$') &&
+        data.name is string &&
+        data.name.size() >= 2 &&
+        data.name.size() <= 80 &&
+        data.phone is string &&
+        data.phone.size() == 10 &&
+        data.phone.matches('^[6-9][0-9]{9}$') &&
+        data.serviceName is string &&
+        data.serviceName.size() >= 2 &&
+        data.serviceName.size() <= 100 &&
+        data.quantity is string &&
+        data.quantity.size() <= 40 &&
+        data.notes is string &&
+        data.notes.size() >= 5 &&
+        data.notes.size() <= 500 &&
+        isValidOrderStatus(data.status) &&
+        data.ownerUid is string &&
+        data.ownerUid.size() >= 1 &&
+        data.ownerUid.size() <= 128 &&
+        data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function hasValidOrderOwnerOnCreate(data) {
+      return (request.auth == null && data.ownerUid == 'public') ||
+        (isVerifiedUser() && data.ownerUid == request.auth.uid);
+    }
+
+    function isOrderImmutableFieldsPreserved() {
+      return incoming().reference == existing().reference &&
+        incoming().name == existing().name &&
+        incoming().phone == existing().phone &&
+        incoming().serviceName == existing().serviceName &&
+        incoming().quantity == existing().quantity &&
+        incoming().notes == existing().notes &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        data.email is string &&
+        data.email.size() >= 5 &&
+        data.email.size() <= 120 &&
+        data.role is string &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    // Collection: /orders/{orderId}
+    match /orders/{orderId} {
+      // PII Isolation & Secure List Queries:
+      // Unauthenticated visitors cannot read or list any orders; verified users may read/list only their own orders; verified admins have desk access.
+      allow get: if isValidId(orderId) && (
+        isAdmin() ||
+        (isVerifiedUser() && existing().ownerUid == request.auth.uid)
+      );
+
+      allow list: if isAdmin() ||
+        (isVerifiedUser() && resource.data.ownerUid == request.auth.uid);
+
+      // Public visitors and verified users may create strictly validated new print orders
+      allow create: if isValidId(orderId) &&
+        isValidPrintOrder(incoming()) &&
+        hasValidOrderOwnerOnCreate(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      // Action-based update wrapped by validation helper with terminal-state gate & admin-only status mutations
+      allow update: if isValidId(orderId) &&
+        isValidPrintOrder(incoming()) &&
+        isAdmin() &&
+        (!isTerminalOrderStatus(existing().status) || isAdmin()) &&
+        isOrderImmutableFieldsPreserved() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    // Collection: /admins/{adminId}
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(adminId) &&
+        isValidAdminRecord(incoming()) &&
+        isAdmin() &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(adminId) &&
+        isValidAdminRecord(incoming()) &&
+        isAdmin() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isValidId(adminId) && isAdmin();
+    }
+  }
+}

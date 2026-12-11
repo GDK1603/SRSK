@@ -1,0 +1,348 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --sk-plum-deep: #170714;
+    --sk-plum-mid: #2B1125;
+    --sk-plum-royal: #451C3C;
+    --sk-plum-accent: #5E234E;
+    --sk-plum-ink: #220D1D;
+    --sk-gold: #D4AF37;
+    --sk-gold-deep: #8A5A12;
+    --sk-gold-bright: #F2C84A;
+    --sk-gold-light: #F7E3A8;
+    --sk-gold-highlight: #FFF4CC;
+    --sk-ivory-card: #FBF6EE;
+    --sk-parchment: #F5ECE0;
+    --sk-mulberry-mist: #EFE3D7;
+    --sk-velvet-card: #FFFBF4;
+    --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+    --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    height: 100dvh;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--sk-plum-deep);
+    color: var(--sk-plum-ink);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Refined 2+1 Editorial Typography System */
+.font-editorial {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-editorial-italic {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+}
+
+.font-sans-editorial {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-telugu-display,
+.font-telugu {
+  font-family: 'Noto Serif Telugu', serif;
+  letter-spacing: 0.01em;
+}
+
+/* Deep imperial plum velvet stage backdrop */
+.editorial-stage {
+  background:
+    radial-gradient(circle at 50% 34%, rgba(118, 43, 98, 0.36) 0%, transparent 56%),
+    radial-gradient(circle at 82% 84%, rgba(212, 175, 55, 0.07) 0%, transparent 44%),
+    radial-gradient(circle at 50% 45%, #34142D 0%, #1D0A19 58%, #11050E 100%);
+}
+
+/* Warm cotton-rag wedding invitation ivory leaf */
+.editorial-paper {
+  background-color: #FBF6EE;
+  background-image:
+    radial-gradient(rgba(94, 35, 78, 0.03) 0.7px, transparent 0.7px),
+    radial-gradient(ellipse at 18% 0%, rgba(212, 175, 55, 0.08), transparent 55%),
+    radial-gradient(ellipse at 85% 100%, rgba(94, 35, 78, 0.05), transparent 55%);
+  background-size: 18px 18px, 100% 100%, 100% 100%;
+}
+
+/* Imperial plum velvet cover & showcase leaf */
+.editorial-cover-plum {
+  background: linear-gradient(155deg, #421A39 0%, #2B1125 48%, #1B0917 100%);
+}
+
+/* Warm metallic gold display ink */
+.text-gold-foil {
+  background: linear-gradient(135deg, #FFF4CC 0%, #F2C84A 38%, #D4AF37 68%, #FCE9A6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Subtle paper gutter shadow along spine */
+.book-leaf-left {
+  box-shadow: inset -18px 0 28px -18px rgba(34, 13, 29, 0.22);
+}
+
+.book-leaf-right {
+  box-shadow: inset 18px 0 28px -18px rgba(34, 13, 29, 0.2);
+}
+
+/* Balanced single-stage 3D perspective (prevents trapezoidal skew & axis drift) */
+.card-stage-3d {
+  perspective: 2400px;
+  perspective-origin: 50% 50%;
+}
+
+/* GPU-Accelerated 3D Hinged Paper-Turn Keyframes (Fixed Left-Center Spine Axis) */
+@keyframes sk-sheet-turn-next {
+  0% {
+    transform: translate3d(0, 0, 0) rotateY(0deg);
+    opacity: 1;
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateY(-88deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sk-sheet-turn-prev {
+  0% {
+    transform: translate3d(0, 0, 0) rotateY(-88deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateY(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes sk-curl-sheen-next {
+  0% {
+    opacity: 0;
+    background-position: 100% 0;
+  }
+  30% {
+    opacity: 0.42;
+  }
+  75% {
+    opacity: 0.54;
+  }
+  100% {
+    opacity: 0.1;
+    background-position: 0% 0;
+  }
+}
+
+@keyframes sk-curl-sheen-prev {
+  0% {
+    opacity: 0.1;
+    background-position: 0% 0;
+  }
+  35% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    background-position: 100% 0;
+  }
+}
+
+@keyframes sk-underpage-shadow-next {
+  0% {
+    opacity: 0.44;
+  }
+  55% {
+    opacity: 0.22;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sk-underpage-shadow-prev {
+  0% {
+    opacity: 0;
+  }
+  55% {
+    opacity: 0.24;
+  }
+  100% {
+    opacity: 0.4;
+  }
+}
+
+.book-sheet-3d {
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transform-origin: left center;
+  will-change: transform, opacity;
+  contain: layout paint;
+  -webkit-font-smoothing: antialiased;
+}
+
+.book-sheet-turn-next {
+  animation: sk-sheet-turn-next 1.35s cubic-bezier(0.42, 0.04, 0.24, 1) forwards;
+}
+
+.book-sheet-turn-prev {
+  animation: sk-sheet-turn-prev 1.35s cubic-bezier(0.42, 0.04, 0.24, 1) forwards;
+}
+
+.book-sheet-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+}
+
+.book-curl-light-next {
+  background: linear-gradient(
+    90deg,
+    rgba(28, 10, 24, 0.14) 0%,
+    rgba(255, 250, 240, 0.16) 38%,
+    rgba(28, 10, 24, 0.08) 74%,
+    rgba(28, 10, 24, 0.22) 100%
+  );
+  background-size: 200% 100%;
+  animation: sk-curl-sheen-next 1.35s cubic-bezier(0.42, 0.04, 0.24, 1) forwards;
+}
+
+.book-curl-light-prev {
+  background: linear-gradient(
+    90deg,
+    rgba(28, 10, 24, 0.18) 0%,
+    rgba(255, 250, 240, 0.14) 48%,
+    rgba(28, 10, 24, 0.06) 100%
+  );
+  background-size: 200% 100%;
+  animation: sk-curl-sheen-prev 1.35s cubic-bezier(0.42, 0.04, 0.24, 1) forwards;
+}
+
+.book-underpage-shadow-next {
+  background: linear-gradient(
+    90deg,
+    rgba(20, 6, 17, 0.32) 0%,
+    rgba(20, 6, 17, 0.14) 42%,
+    transparent 82%
+  );
+  animation: sk-underpage-shadow-next 1.35s cubic-bezier(0.42, 0.04, 0.24, 1) forwards;
+}
+
+.book-underpage-shadow-prev {
+  background: linear-gradient(
+    90deg,
+    rgba(20, 6, 17, 0.32) 0%,
+    rgba(20, 6, 17, 0.14) 42%,
+    transparent 82%
+  );
+  animation: sk-underpage-shadow-prev 1.35s cubic-bezier(0.42, 0.04, 0.24, 1) forwards;
+}
+
+/* Smooth, Fixed-Hinge Folio Cover Opening Transition (1.5s, 0deg -> -88deg) */
+.folio-book-wrap {
+  transform-style: preserve-3d;
+  transition:
+    transform 0.55s var(--ease-out-expo),
+    opacity 0.4s var(--ease-silk);
+}
+
+.folio-book-wrap.is-entering {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+}
+
+.folio-book-wrap.is-resting,
+.folio-book-wrap.is-opening {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.folio-cover-leaf {
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transform-origin: left center;
+  transform: translate3d(0, 0, 0) rotateY(0deg);
+  transition:
+    transform 1.5s cubic-bezier(0.38, 0.04, 0.22, 1),
+    opacity 0.3s ease 1.16s;
+  will-change: transform, opacity;
+  contain: layout paint;
+  -webkit-font-smoothing: antialiased;
+}
+
+.folio-book-wrap.is-resting:hover .folio-cover-leaf {
+  transform: translate3d(0, 0, 0) rotateY(-2.5deg);
+}
+
+.folio-book-wrap.is-opening .folio-cover-leaf {
+  transform: translate3d(0, 0, 0) rotateY(-88deg);
+  opacity: 0;
+}
+
+.folio-cover-front {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+}
+
+.folio-inside-shadow {
+  background: linear-gradient(
+    90deg,
+    rgba(20, 6, 17, 0.32) 0%,
+    rgba(20, 6, 17, 0.12) 24%,
+    transparent 65%
+  );
+  transition: opacity 1.1s var(--ease-silk);
+}
+
+.folio-book-wrap.is-opening .folio-inside-shadow {
+  opacity: 0;
+}
+
+/* Subtle custom scrollbars for tall book leaves */
+.book-leaf-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.book-leaf-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.book-leaf-scroll::-webkit-scrollbar-thumb {
+  background: rgba(158, 115, 24, 0.28);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-sheet-turn-next,
+  .book-sheet-turn-prev,
+  .book-curl-light-next,
+  .book-curl-light-prev,
+  .book-underpage-shadow-next,
+  .book-underpage-shadow-prev {
+    animation: none !important;
+  }
+  .folio-book-wrap,
+  .folio-cover-leaf,
+  .folio-inside-shadow {
+    transition: none !important;
+    transform: none !important;
+  }
+}

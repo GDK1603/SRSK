@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "PrintOrder": {
+      "title": "PrintOrder",
+      "description": "Customer print, wedding card, flex signage, framing, or Meeseva order brief submitted to Saikrishna Graphics & Digital Offset.",
+      "type": "object",
+      "properties": {
+        "reference": {
+          "type": "string",
+          "description": "Formatted studio order reference code.",
+          "minLength": 12,
+          "maxLength": 16,
+          "pattern": "^SK-2004-[0-9]{4}$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Customer full name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "phone": {
+          "type": "string",
+          "description": "Normalized 10-digit Indian mobile number.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[6-9][0-9]{9}$"
+        },
+        "serviceName": {
+          "type": "string",
+          "description": "Requested printing or Meeseva service title.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "quantity": {
+          "type": "string",
+          "description": "Optional order quantity specification.",
+          "maxLength": 40
+        },
+        "notes": {
+          "type": "string",
+          "description": "Card style, ceremony date, print dimensions, or Meeseva details.",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "description": "Order fulfillment status managed by studio staff.",
+          "enum": ["new", "in_review", "printing", "ready", "completed"]
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the customer who placed the order, or 'public' for guest submissions.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned last update timestamp."
+        }
+      },
+      "required": [
+        "reference",
+        "name",
+        "phone",
+        "serviceName",
+        "quantity",
+        "notes",
+        "status",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized studio administrator record for RBAC verification.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified administrator email address.",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "description": "Administrator role identifier.",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned creation timestamp."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/PrintOrder"
+      },
+      "description": "Customer print and Meeseva order briefs. Public visitors may create validated new orders; PII reads, lists, status updates, and deletes are strictly restricted to verified order owners or studio administrators."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminRecord"
+      },
+      "description": "Trusted administrator lookup registry for studio order desk RBAC. Readable and writable exclusively by verified administrators."
+    }
+  }
+}
